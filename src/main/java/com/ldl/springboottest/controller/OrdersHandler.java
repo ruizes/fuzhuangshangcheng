@@ -3,6 +3,8 @@ package com.ldl.springboottest.controller;
 
 import com.ldl.springboottest.entity.*;
 import com.ldl.springboottest.repository.*;
+import com.ldl.springboottest.service.CouponService;
+import com.ldl.springboottest.service.PromotionService;
 import org.aspectj.weaver.ast.Or;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -12,6 +14,7 @@ import org.springframework.util.DigestUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.lang.reflect.Array;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -30,6 +33,10 @@ public class OrdersHandler {
     private User_AddressRepository user_addressRepository;
     @Autowired
     private Order_DetailRepository order_detailRepository;
+    @Autowired
+    private PromotionService promotionService;
+    @Autowired
+    private CouponService couponService;
 //    //还不会JPA的条件分页,所以暂且不分页了
 //    @GetMapping("/findAll/{page}/{size}/{userunumber}")
 //    public Page<Orders> findAll(@PathVariable("page")Integer page, @PathVariable("size")Integer size,@PathVariable("size")String userunumber){
@@ -204,6 +211,111 @@ public class OrdersHandler {
 
         return order.getOnumber();
     }
+
+    @PostMapping("/saveWithPromotion")
+    public Map<String, Object> saveWithPromotion(@RequestBody Map<String, Object> request) {
+        Map<String, Object> result = new HashMap<>();
+        
+        @SuppressWarnings("unchecked")
+        List<Integer> cartids = (List<Integer>) request.get("cartids");
+        Long userCouponId = request.get("userCouponId") != null ? 
+            Long.parseLong(request.get("userCouponId").toString()) : null;
+
+        List<Cart> carts = new ArrayList<>();
+        for (Integer cartid : cartids) {
+            carts.add(cartRepository.findById(cartid).get());
+        }
+
+        Map<String, Object> promotionResult = promotionService.calculatePromotions(carts);
+        BigDecimal totalOriginalPrice = (BigDecimal) promotionResult.get("totalOriginalPrice");
+        BigDecimal brandDiscountTotal = (BigDecimal) promotionResult.get("brandDiscountTotal");
+        BigDecimal globalDiscount = (BigDecimal) promotionResult.get("globalDiscount");
+        
+        BigDecimal promotionDiscount = brandDiscountTotal.add(globalDiscount);
+        BigDecimal finalPrice = (BigDecimal) promotionResult.get("finalPrice");
+        BigDecimal couponDiscount = BigDecimal.ZERO;
+
+        String orderid = getOrderIdByTime();
+        
+        if (userCouponId != null) {
+            Map<String, Object> couponResult = couponService.useCoupon(userCouponId, orderid, finalPrice);
+            if ((Boolean) couponResult.get("success")) {
+                couponDiscount = (BigDecimal) couponResult.get("discountAmount");
+                finalPrice = finalPrice.subtract(couponDiscount);
+            }
+        }
+
+        Orders order = new Orders();
+        order.setUserunumber(carts.get(0).getUserunumber());
+        order.setOriginalCost(totalOriginalPrice.toString());
+        order.setPromotionDiscount(promotionDiscount.toString());
+        order.setCouponDiscount(couponDiscount.toString());
+        order.setOcost(finalPrice.toString());
+        order.setOnumber(orderid);
+        Date d = new Date();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String dateNowStr = sdf.format(d);
+        order.setCreatedtime(dateNowStr);
+        ordersRepository.save(order);
+
+        promotionService.saveOrderPromotions(orderid, promotionResult);
+
+        for (Integer cartid : cartids) {
+            Order_Detail order_detail = new Order_Detail();
+            Cart cart1 = cartRepository.findById(cartid).get();
+            order_detail.setCommoditycnumber(cart1.getCommodityid());
+            order_detail.setOrderonumber(orderid);
+            order_detail.setCommoditycolor(cart1.getColor());
+            order_detail.setCommoditycount(cart1.getQuantity());
+            order_detail.setCommoditysize(cart1.getSize());
+            order_detail.setOrdercommoditycount(cart1.getCost().toString());
+            order_detail.setCommoditystatus("未支付");
+            order_detail.setCommodityname(cart1.getCommodityname());
+            order_detail.setCommoditypriceforone(cart1.getPriceforone());
+            cartRepository.delete(cartRepository.findById(cartid).get());
+            order_detailRepository.save(order_detail);
+        }
+
+        result.put("success", true);
+        result.put("orderNumber", orderid);
+        result.put("originalCost", totalOriginalPrice);
+        result.put("promotionDiscount", promotionDiscount);
+        result.put("couponDiscount", couponDiscount);
+        result.put("finalPrice", finalPrice);
+        result.put("promotionDetails", promotionResult.get("brandPromotionDetails"));
+        
+        return result;
+    }
+
+    @PostMapping("/calculateOrder")
+    public Map<String, Object> calculateOrder(@RequestBody Map<String, Object> request) {
+        @SuppressWarnings("unchecked")
+        List<Integer> cartids = (List<Integer>) request.get("cartids");
+        Long userCouponId = request.get("userCouponId") != null ? 
+            Long.parseLong(request.get("userCouponId").toString()) : null;
+
+        List<Cart> carts = new ArrayList<>();
+        for (Integer cartid : cartids) {
+            carts.add(cartRepository.findById(cartid).get());
+        }
+
+        Map<String, Object> promotionResult = promotionService.calculatePromotions(carts);
+        BigDecimal finalPrice = (BigDecimal) promotionResult.get("finalPrice");
+        
+        if (userCouponId != null) {
+            List<Map<String, Object>> availableCoupons = couponService.getUserAvailableCoupons(
+                carts.get(0).getUserunumber(), finalPrice);
+            for (Map<String, Object> coupon : availableCoupons) {
+                if (userCouponId.equals(coupon.get("userCouponId"))) {
+                    promotionResult.put("selectedCoupon", coupon);
+                    break;
+                }
+            }
+        }
+        
+        return promotionResult;
+    }
+
     //保存对应订单ID的地址
     @PostMapping("/setaddressbyid")
     public Orders setaddressbyid(@RequestBody Map<String,String> map){

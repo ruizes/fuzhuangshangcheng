@@ -17,6 +17,9 @@ public class Orders {
     private String userunumber;
     private String createdtime;
     private String ocost;
+    private String originalCost;
+    private String promotionDiscount;
+    private String couponDiscount;
     private String useraddress;
     private String onumber;
     private String consigneename;

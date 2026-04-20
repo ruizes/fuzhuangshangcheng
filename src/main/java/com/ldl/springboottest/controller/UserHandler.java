@@ -9,6 +9,7 @@ import com.ldl.springboottest.repository.Order_DetailRepository;
 import com.ldl.springboottest.repository.OrdersRepository;
 import com.ldl.springboottest.repository.UserRepository;
 import com.ldl.springboottest.repository.User_AddressRepository;
+import com.ldl.springboottest.service.CouponService;
 import com.ldl.springboottest.utils.TokenUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -34,6 +35,8 @@ public class UserHandler {
     private User_AddressRepository user_addressRepository;
     @Autowired
     private Order_DetailRepository order_detailRepository;
+    @Autowired
+    private CouponService couponService;
     @PostMapping("/login")
     public String login(@RequestBody User user){
         System.out.println(user);
@@ -137,6 +140,9 @@ public class UserHandler {
         user_address.setConsigneename(user.getUname());
         user_address.setPhonenumber(user.getUtelphone());
         user_addressRepository.save(user_address);
+        
+        couponService.distributeNewUserCoupon(user.getUnumber());
+        
         if(user1!=null&&user_address!=null){
             return "success";
         }else {
