@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服装商城 - 售后管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            text-align: center;
+            font-size: 24px;
+        }
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background: white;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .nav-tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .nav-tab:hover {
+            background: #f8f9fa;
+        }
+        .nav-tab.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .panel {
+            display: none;
+        }
+        .panel.active {
+            display: block;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .btn-default {
+            background: #f5f5f5;
+            color: #333;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-refunding {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .status-completed {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        .status-appeal {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal-header h3 {
+            font-size: 18px;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .info-label {
+            width: 100px;
+            font-weight: 500;
+            color: #666;
+        }
+        .info-value {
+            flex: 1;
+            color: #333;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .toolbar input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-width: 200px;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success {
+            background: #28a745;
+        }
+        .toast.error {
+            background: #dc3545;
+        }
+        .toast.info {
+            background: #17a2b8;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .empty-state img {
+            width: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 15px 0 10px 0;
+            padding-left: 10px;
+            border-left: 3px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>服装商城 - 售后管理系统</h1>
+    </div>
+
+    <div class="nav-tabs">
+        <div class="nav-tab active" data-panel="user-panel">用户端</div>
+        <div class="nav-tab" data-panel="store-panel">商家端</div>
+        <div class="nav-tab" data-panel="admin-panel">管理员端</div>
+    </div>
+
+    <div class="container">
+        <!-- 用户端面板 -->
+        <div id="user-panel" class="panel active">
+            <div class="card">
+                <div class="card-title">申请售后</div>
+                <div class="form-group">
+                    <label>测试用例 - 订单详情ID</label>
+                    <select id="test-order-detail-id">
+                        <option value="">-- 选择订单详情 --</option>
+                    </select>
+                </div>
+                <div id="order-info" style="display: none;">
+                    <div class="section-title">订单信息</div>
+                    <div class="info-row">
+                        <span class="info-label">商品名称：</span>
+                        <span class="info-value" id="info-commodity-name"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">商品单价：</span>
+                        <span class="info-value" id="info-commodity-price"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">购买数量：</span>
+                        <span class="info-value" id="info-commodity-count"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">商品颜色：</span>
+                        <span class="info-value" id="info-commodity-color"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">商品尺码：</span>
+                        <span class="info-value" id="info-commodity-size"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">订单状态：</span>
+                        <span class="info-value" id="info-order-status"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">订单金额：</span>
+                        <span class="info-value" id="info-order-amount"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>售后类型</label>
+                    <select id="after-sale-type">
+                        <option value="仅退款">仅退款</option>
+                        <option value="退货退款">退货退款</option>
+                        <option value="换货">换货</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>申请退款金额</label>
+                    <input type="number" id="apply-amount" placeholder="请输入退款金额">
+                </div>
+                <div class="form-group">
+                    <label>申请原因</label>
+                    <textarea id="apply-reason" rows="3" placeholder="请详细描述申请售后的原因"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitAfterSale()">提交申请</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">我的售后记录</div>
+                <div class="toolbar">
+                    <input type="text" id="user-unumber" placeholder="请输入用户账号" value="170705107">
+                    <button class="btn btn-primary" onclick="loadUserAfterSales()">查询</button>
+                    <select id="user-status-filter" onchange="loadUserAfterSales()">
+                        <option value="">全部状态</option>
+                        <option value="待商家审核">待商家审核</option>
+                        <option value="商家已拒绝">商家已拒绝</option>
+                        <option value="待用户退货">待用户退货</option>
+                        <option value="待商家收货">待商家收货</option>
+                        <option value="待商家打款">待商家打款</option>
+                        <option value="已完成">已完成</option>
+                        <option value="已关闭">已关闭</option>
+                        <option value="申诉中">申诉中</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table id="user-aftersales-table">
+                        <thead>
+                            <tr>
+                                <th>售后ID</th>
+                                <th>订单号</th>
+                                <th>商品名称</th>
+                                <th>售后类型</th>
+                                <th>申请金额</th>
+                                <th>申请时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商家端面板 -->
+        <div id="store-panel" class="panel">
+            <div class="card">
+                <div class="card-title">商家审核</div>
+                <div class="toolbar">
+                    <input type="text" id="store-name" placeholder="请输入店铺名称" value="怡情姿旗舰店">
+                    <button class="btn btn-primary" onclick="loadStoreAfterSales()">查询</button>
+                    <select id="store-status-filter" onchange="loadStoreAfterSales()">
+                        <option value="">全部状态</option>
+                        <option value="待商家审核">待商家审核</option>
+                        <option value="待商家收货">待商家收货</option>
+                        <option value="待商家打款">待商家打款</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table id="store-aftersales-table">
+                        <thead>
+                            <tr>
+                                <th>售后ID</th>
+                                <th>订单号</th>
+                                <th>商品名称</th>
+                                <th>售后类型</th>
+                                <th>申请金额</th>
+                                <th>申请原因</th>
+                                <th>申请时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理员端面板 -->
+        <div id="admin-panel" class="panel">
+            <div class="card">
+                <div class="card-title">申诉处理</div>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="loadAppeals()">加载待处理申诉</button>
+                </div>
+                <div class="table-responsive">
+                    <table id="appeals-table">
+                        <thead>
+                            <tr>
+                                <th>售后ID</th>
+                                <th>订单号</th>
+                                <th>商品名称</th>
+                                <th>售后类型</th>
+                                <th>申请金额</th>
+                                <th>申诉原因</th>
+                                <th>申诉时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 售后详情弹窗 -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>售后详情</h3>
+                <button class="close-modal" onclick="closeModal('detail-modal')">&times;</button>
+            </div>
+            <div id="detail-content"></div>
+        </div>
+    </div>
+
+    <!-- 审核弹窗 -->
+    <div id="audit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>审核售后申请</h3>
+                <button class="close-modal" onclick="closeModal('audit-modal')">&times;</button>
+            </div>
+            <input type="hidden" id="audit-aftersale-id">
+            <div class="form-group">
+                <label>审核结果</label>
+                <select id="audit-result">
+                    <option value="同意">同意</option>
+                    <option value="拒绝">拒绝</option>
+                </select>
+            </div>
+            <div id="reject-reason-group" class="form-group" style="display: none;">
+                <label>拒绝原因</label>
+                <textarea id="audit-reject-reason" rows="3" placeholder="请输入拒绝原因"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="submitAudit()">确认</button>
+                <button class="btn btn-default" onclick="closeModal('audit-modal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提交物流弹窗 -->
+    <div id="logistics-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>填写退货物流</h3>
+                <button class="close-modal" onclick="closeModal('logistics-modal')">&times;</button>
+            </div>
+            <input type="hidden" id="logistics-aftersale-id">
+            <div class="form-group">
+                <label>物流单号</label>
+                <input type="text" id="logistics-no" placeholder="请输入物流单号">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="submitLogistics()">确认</button>
+                <button class="btn btn-default" onclick="closeModal('logistics-modal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 申诉弹窗 -->
+    <div id="appeal-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>提交申诉</h3>
+                <button class="close-modal" onclick="closeModal('appeal-modal')">&times;</button>
+            </div>
+            <input type="hidden" id="appeal-aftersale-id">
+            <div class="form-group">
+                <label>申诉原因</label>
+                <textarea id="appeal-reason" rows="4" placeholder="请详细描述申诉原因"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="submitAppeal()">提交申诉</button>
+                <button class="btn btn-default" onclick="closeModal('appeal-modal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 处理申诉弹窗 -->
+    <div id="handle-appeal-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>处理申诉</h3>
+                <button class="close-modal" onclick="closeModal('handle-appeal-modal')">&times;</button>
+            </div>
+            <input type="hidden" id="handle-appeal-id">
+            <div class="form-group">
+                <label>处理结果</label>
+                <select id="handle-appeal-result">
+                    <option value="支持用户">支持用户</option>
+                    <option value="支持商家">支持商家</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>处理人</label>
+                <input type="text" id="handle-appeal-handler" placeholder="请输入处理人姓名" value="admin">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="handleAppeal()">确认</button>
+                <button class="btn btn-default" onclick="closeModal('handle-appeal-modal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8181';
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function getStatusClass(status) {
+            const map = {
+                '待商家审核': 'status-pending',
+                '商家已拒绝': 'status-rejected',
+                '待用户退货': 'status-pending',
+                '待商家收货': 'status-pending',
+                '待商家打款': 'status-refunding',
+                '已完成': 'status-completed',
+                '已关闭': 'status-rejected',
+                '申诉中': 'status-appeal'
+            };
+            return map[status] || 'status-pending';
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.panel).classList.add('active');
+            });
+        });
+
+        document.getElementById('audit-result').addEventListener('change', function() {
+            const rejectGroup = document.getElementById('reject-reason-group');
+            rejectGroup.style.display = this.value === '拒绝' ? 'block' : 'none';
+        });
+
+        document.getElementById('test-order-detail-id').addEventListener('change', function() {
+            const orderInfo = document.getElementById('order-info');
+            if (this.value) {
+                loadOrderDetail(this.value);
+                orderInfo.style.display = 'block';
+            } else {
+                orderInfo.style.display = 'none';
+            }
+        });
+
+        async function loadTestOrders() {
+            try {
+                const res = await fetch(`${API_BASE}/order/findOrderDetailsByOnumber/20210510114634`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+                const select = document.getElementById('test-order-detail-id');
+                data.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.orderdetailid;
+                    opt.textContent = `${item.commodityname} (状态: ${item.commoditystatus})`;
+                    select.appendChild(opt);
+                });
+            } catch (e) {
+                console.log('加载测试订单失败:', e);
+            }
+        }
+
+        async function loadOrderDetail(orderDetailId) {
+            try {
+                const res = await fetch(`${API_BASE}/order/findOrderDetailsByOnumber/20210510114634`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+                const item = data.find(d => d.orderdetailid == orderDetailId);
+                if (item) {
+                    document.getElementById('info-commodity-name').textContent = item.commodityname || '-';
+                    document.getElementById('info-commodity-price').textContent = '¥' + (item.commoditypriceforone || '0');
+                    document.getElementById('info-commodity-count').textContent = item.commoditycount || '1';
+                    document.getElementById('info-commodity-color').textContent = item.commoditycolor || '-';
+                    document.getElementById('info-commodity-size').textContent = item.commoditysize || '-';
+                    document.getElementById('info-order-status').textContent = item.commoditystatus || '-';
+                    document.getElementById('info-order-amount').textContent = '¥' + (item.ordercommoditycount || '0');
+                    document.getElementById('apply-amount').value = item.ordercommoditycount || '';
+                }
+            } catch (e) {
+                console.log('加载订单详情失败:', e);
+            }
+        }
+
+        async function submitAfterSale() {
+            const orderDetailId = document.getElementById('test-order-detail-id').value;
+            const afterSaleType = document.getElementById('after-sale-type').value;
+            const applyReason = document.getElementById('apply-reason').value;
+            const applyAmount = document.getElementById('apply-amount').value;
+
+            if (!orderDetailId) {
+                showToast('请选择订单', 'error');
+                return;
+            }
+            if (!applyReason) {
+                showToast('请填写申请原因', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/apply`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        orderDetailId: orderDetailId,
+                        afterSaleType: afterSaleType,
+                        applyReason: applyReason,
+                        applyAmount: applyAmount
+                    })
+                });
+                const result = await res.text();
+                if (result.startsWith('success:')) {
+                    showToast('售后申请提交成功！', 'success');
+                    document.getElementById('apply-reason').value = '';
+                    loadUserAfterSales();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('提交失败：' + e.message, 'error');
+            }
+        }
+
+        async function loadUserAfterSales() {
+            const userUnumber = document.getElementById('user-unumber').value;
+            const status = document.getElementById('user-status-filter').value;
+
+            if (!userUnumber) {
+                showToast('请输入用户账号', 'error');
+                return;
+            }
+
+            try {
+                let url = `${API_BASE}/aftersale/findByUser/${userUnumber}`;
+                if (status) {
+                    url = `${API_BASE}/aftersale/findByUserAndStatus/${userUnumber}/${encodeURIComponent(status)}`;
+                }
+                const res = await fetch(url);
+                const data = await res.json();
+                renderUserTable(data);
+            } catch (e) {
+                showToast('加载失败：' + e.message, 'error');
+            }
+        }
+
+        function renderUserTable(data) {
+            const tbody = document.querySelector('#user-aftersales-table tbody');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">暂无售后记录</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td>${item.afterSaleId}</td>
+                    <td>${item.orderOnumber || '-'}</td>
+                    <td>${item.commodityName || '-'}</td>
+                    <td>${item.afterSaleType || '-'}</td>
+                    <td>¥${item.applyAmount || '0'}</td>
+                    <td>${item.applyTime || '-'}</td>
+                    <td><span class="status-badge ${getStatusClass(item.afterSaleStatus)}">${item.afterSaleStatus}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewDetail(${item.afterSaleId})">详情</button>
+                        ${getUserActions(item)}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getUserActions(item) {
+            let actions = '';
+            if (item.afterSaleStatus === '待用户退货') {
+                actions += `<button class="btn btn-warning btn-sm" onclick="openLogisticsModal(${item.afterSaleId})">提交物流</button>`;
+            }
+            if (item.afterSaleStatus === '商家已拒绝') {
+                actions += `<button class="btn btn-danger btn-sm" onclick="openAppealModal(${item.afterSaleId})">申诉</button>`;
+            }
+            if (item.afterSaleStatus === '待商家审核' || item.afterSaleStatus === '待用户退货') {
+                actions += `<button class="btn btn-default btn-sm" onclick="cancelAfterSale(${item.afterSaleId})">取消</button>`;
+            }
+            return actions;
+        }
+
+        async function loadStoreAfterSales() {
+            const storeName = document.getElementById('store-name').value;
+            const status = document.getElementById('store-status-filter').value;
+
+            if (!storeName) {
+                showToast('请输入店铺名称', 'error');
+                return;
+            }
+
+            try {
+                let url = `${API_BASE}/aftersale/findByStore/${storeName}`;
+                if (status) {
+                    url = `${API_BASE}/aftersale/findByStoreAndStatus/${storeName}/${encodeURIComponent(status)}`;
+                }
+                const res = await fetch(url);
+                const data = await res.json();
+                renderStoreTable(data);
+            } catch (e) {
+                showToast('加载失败：' + e.message, 'error');
+            }
+        }
+
+        function renderStoreTable(data) {
+            const tbody = document.querySelector('#store-aftersales-table tbody');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state">暂无售后记录</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td>${item.afterSaleId}</td>
+                    <td>${item.orderOnumber || '-'}</td>
+                    <td>${item.commodityName || '-'}</td>
+                    <td>${item.afterSaleType || '-'}</td>
+                    <td>¥${item.applyAmount || '0'}</td>
+                    <td>${item.applyReason || '-'}</td>
+                    <td>${item.applyTime || '-'}</td>
+                    <td><span class="status-badge ${getStatusClass(item.afterSaleStatus)}">${item.afterSaleStatus}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewDetail(${item.afterSaleId})">详情</button>
+                        ${getStoreActions(item)}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStoreActions(item) {
+            let actions = '';
+            if (item.afterSaleStatus === '待商家审核') {
+                actions += `<button class="btn btn-success btn-sm" onclick="openAuditModal(${item.afterSaleId})">审核</button>`;
+            }
+            if (item.afterSaleStatus === '待商家收货') {
+                actions += `<button class="btn btn-warning btn-sm" onclick="confirmReceive(${item.afterSaleId})">确认收货</button>`;
+            }
+            if (item.afterSaleStatus === '待商家打款') {
+                actions += `<button class="btn btn-success btn-sm" onclick="confirmRefund(${item.afterSaleId})">确认打款</button>`;
+            }
+            return actions;
+        }
+
+        async function loadAppeals() {
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/findByafterSaleStatus/${encodeURIComponent('申诉中')}`);
+                const data = await res.json();
+                renderAppealsTable(data);
+            } catch (e) {
+                showToast('加载失败：' + e.message, 'error');
+            }
+        }
+
+        function renderAppealsTable(data) {
+            const tbody = document.querySelector('#appeals-table tbody');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state">暂无待处理申诉</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td>${item.afterSaleId}</td>
+                    <td>${item.orderOnumber || '-'}</td>
+                    <td>${item.commodityName || '-'}</td>
+                    <td>${item.afterSaleType || '-'}</td>
+                    <td>¥${item.applyAmount || '0'}</td>
+                    <td>${item.appealReason || '-'}</td>
+                    <td>${item.applyTime || '-'}</td>
+                    <td><span class="status-badge ${getStatusClass(item.afterSaleStatus)}">${item.afterSaleStatus}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewDetail(${item.afterSaleId})">详情</button>
+                        <button class="btn btn-warning btn-sm" onclick="openHandleAppealModal(${item.afterSaleId})">处理</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function viewDetail(afterSaleId) {
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/findById/${afterSaleId}`);
+                const item = await res.json();
+                const content = `
+                    <div class="info-row">
+                        <span class="info-label">售后ID：</span>
+                        <span class="info-value">${item.afterSaleId}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">订单号：</span>
+                        <span class="info-value">${item.orderOnumber || '-'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">用户账号：</span>
+                        <span class="info-value">${item.userUnumber || '-'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">店铺名称：</span>
+                        <span class="info-value">${item.storeName || '-'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">商品名称：</span>
+                        <span class="info-value">${item.commodityName || '-'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">商品信息：</span>
+                        <span class="info-value">颜色: ${item.commodityColor || '-'}, 尺码: ${item.commoditySize || '-'}, 数量: ${item.commodityCount || '1'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">售后类型：</span>
+                        <span class="info-value">${item.afterSaleType || '-'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">当前状态：</span>
+                        <span class="info-value"><span class="status-badge ${getStatusClass(item.afterSaleStatus)}">${item.afterSaleStatus}</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">申请金额：</span>
+                        <span class="info-value">¥${item.applyAmount || '0'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">申请原因：</span>
+                        <span class="info-value">${item.applyReason || '-'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">申请时间：</span>
+                        <span class="info-value">${item.applyTime || '-'}</span>
+                    </div>
+                    ${item.auditTime ? `
+                    <div class="info-row">
+                        <span class="info-label">审核时间：</span>
+                        <span class="info-value">${item.auditTime}</span>
+                    </div>` : ''}
+                    ${item.rejectReason ? `
+                    <div class="info-row">
+                        <span class="info-label">拒绝原因：</span>
+                        <span class="info-value">${item.rejectReason}</span>
+                    </div>` : ''}
+                    ${item.returnLogisticsNo ? `
+                    <div class="info-row">
+                        <span class="info-label">退货物流单号：</span>
+                        <span class="info-value">${item.returnLogisticsNo}</span>
+                    </div>` : ''}
+                    ${item.returnTime ? `
+                    <div class="info-row">
+                        <span class="info-label">退货时间：</span>
+                        <span class="info-value">${item.returnTime}</span>
+                    </div>` : ''}
+                    ${item.receiveTime ? `
+                    <div class="info-row">
+                        <span class="info-label">收货时间：</span>
+                        <span class="info-value">${item.receiveTime}</span>
+                    </div>` : ''}
+                    ${item.refundTime ? `
+                    <div class="info-row">
+                        <span class="info-label">退款时间：</span>
+                        <span class="info-value">${item.refundTime}</span>
+                    </div>` : ''}
+                    ${item.appealReason ? `
+                    <div class="info-row">
+                        <span class="info-label">申诉原因：</span>
+                        <span class="info-value">${item.appealReason}</span>
+                    </div>` : ''}
+                    ${item.appealResult ? `
+                    <div class="info-row">
+                        <span class="info-label">申诉结果：</span>
+                        <span class="info-value">${item.appealResult}</span>
+                    </div>` : ''}
+                `;
+                document.getElementById('detail-content').innerHTML = content;
+                openModal('detail-modal');
+            } catch (e) {
+                showToast('加载详情失败：' + e.message, 'error');
+            }
+        }
+
+        function openAuditModal(afterSaleId) {
+            document.getElementById('audit-aftersale-id').value = afterSaleId;
+            document.getElementById('audit-result').value = '同意';
+            document.getElementById('audit-reject-reason').value = '';
+            document.getElementById('reject-reason-group').style.display = 'none';
+            openModal('audit-modal');
+        }
+
+        async function submitAudit() {
+            const afterSaleId = document.getElementById('audit-aftersale-id').value;
+            const auditResult = document.getElementById('audit-result').value;
+            const rejectReason = document.getElementById('audit-reject-reason').value;
+
+            if (auditResult === '拒绝' && !rejectReason) {
+                showToast('请填写拒绝原因', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/audit/${afterSaleId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        auditResult: auditResult,
+                        rejectReason: rejectReason
+                    })
+                });
+                const result = await res.text();
+                if (result === 'success') {
+                    showToast('审核成功！', 'success');
+                    closeModal('audit-modal');
+                    loadStoreAfterSales();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('审核失败：' + e.message, 'error');
+            }
+        }
+
+        function openLogisticsModal(afterSaleId) {
+            document.getElementById('logistics-aftersale-id').value = afterSaleId;
+            document.getElementById('logistics-no').value = '';
+            openModal('logistics-modal');
+        }
+
+        async function submitLogistics() {
+            const afterSaleId = document.getElementById('logistics-aftersale-id').value;
+            const logisticsNo = document.getElementById('logistics-no').value;
+
+            if (!logisticsNo) {
+                showToast('请输入物流单号', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/submitLogistics/${afterSaleId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ logisticsNo: logisticsNo })
+                });
+                const result = await res.text();
+                if (result === 'success') {
+                    showToast('物流提交成功！', 'success');
+                    closeModal('logistics-modal');
+                    loadUserAfterSales();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('提交失败：' + e.message, 'error');
+            }
+        }
+
+        function openAppealModal(afterSaleId) {
+            document.getElementById('appeal-aftersale-id').value = afterSaleId;
+            document.getElementById('appeal-reason').value = '';
+            openModal('appeal-modal');
+        }
+
+        async function submitAppeal() {
+            const afterSaleId = document.getElementById('appeal-aftersale-id').value;
+            const appealReason = document.getElementById('appeal-reason').value;
+
+            if (!appealReason) {
+                showToast('请填写申诉原因', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/appeal/${afterSaleId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ appealReason: appealReason })
+                });
+                const result = await res.text();
+                if (result === 'success') {
+                    showToast('申诉提交成功！', 'success');
+                    closeModal('appeal-modal');
+                    loadUserAfterSales();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('提交失败：' + e.message, 'error');
+            }
+        }
+
+        function openHandleAppealModal(afterSaleId) {
+            document.getElementById('handle-appeal-id').value = afterSaleId;
+            document.getElementById('handle-appeal-result').value = '支持用户';
+            openModal('handle-appeal-modal');
+        }
+
+        async function handleAppeal() {
+            const afterSaleId = document.getElementById('handle-appeal-id').value;
+            const appealResult = document.getElementById('handle-appeal-result').value;
+            const appealHandler = document.getElementById('handle-appeal-handler').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/handleAppeal/${afterSaleId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        appealResult: appealResult,
+                        appealHandler: appealHandler
+                    })
+                });
+                const result = await res.text();
+                if (result === 'success') {
+                    showToast('申诉处理成功！', 'success');
+                    closeModal('handle-appeal-modal');
+                    loadAppeals();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('处理失败：' + e.message, 'error');
+            }
+        }
+
+        async function confirmReceive(afterSaleId) {
+            if (!confirm('确认已收到退货？')) return;
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/confirmReceive/${afterSaleId}`, {
+                    method: 'POST'
+                });
+                const result = await res.text();
+                if (result === 'success') {
+                    showToast('确认收货成功！', 'success');
+                    loadStoreAfterSales();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('操作失败：' + e.message, 'error');
+            }
+        }
+
+        async function confirmRefund(afterSaleId) {
+            if (!confirm('确认已完成打款？')) return;
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/confirmRefund/${afterSaleId}`, {
+                    method: 'POST'
+                });
+                const result = await res.text();
+                if (result === 'success') {
+                    showToast('确认打款成功！', 'success');
+                    loadStoreAfterSales();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('操作失败：' + e.message, 'error');
+            }
+        }
+
+        async function cancelAfterSale(afterSaleId) {
+            if (!confirm('确定要取消该售后申请？')) return;
+            try {
+                const res = await fetch(`${API_BASE}/aftersale/cancel/${afterSaleId}`, {
+                    method: 'POST'
+                });
+                const result = await res.text();
+                if (result === 'success') {
+                    showToast('取消成功！', 'success');
+                    loadUserAfterSales();
+                } else {
+                    showToast(result, 'error');
+                }
+            } catch (e) {
+                showToast('操作失败：' + e.message, 'error');
+            }
+        }
+
+        window.onload = function() {
+            loadTestOrders();
+        };
+    </script>
+</body>
+</html>
