@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服装商场 - 促销体系</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        .rule-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .rule-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .brand-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .discount-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .discount-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        .discount-condition {
+            color: #666;
+        }
+        .coupon-card {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px;
+            min-width: 200px;
+            text-align: center;
+            position: relative;
+        }
+        .coupon-card::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+        }
+        .coupon-card::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+        }
+        .coupon-type {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .coupon-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        .coupon-condition {
+            color: #666;
+            margin-top: 10px;
+        }
+        .test-section {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        .test-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+        .result-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        .result-box.show {
+            display: block;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .result-item .label {
+            color: #666;
+        }
+        .result-item .value {
+            color: #333;
+        }
+        .result-item.discount .value {
+            color: #e74c3c;
+        }
+        .result-item.final .value {
+            color: #27ae60;
+            font-size: 1.5rem;
+        }
+        .info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .info-box p {
+            margin: 5px 0;
+            color: #856404;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .cart-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .cart-item-info {
+            flex: 1;
+        }
+        .cart-item-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .cart-item-store {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .cart-item-price {
+            font-size: 1.2rem;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .add-cart-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .selected-coupons {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .coupon-select-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .coupon-select-item:hover {
+            border-color: #667eea;
+        }
+        .coupon-select-item.selected {
+            border-color: #27ae60;
+            background: #d5f4e6;
+        }
+        .coupon-select-item input {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+        }
+        .no-coupon-msg {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ 服装商场 - 促销体系</h1>
+        
+        <div class="section">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('rules')">促销规则</div>
+                <div class="tab" onclick="switchTab('test')">测试促销</div>
+                <div class="tab" onclick="switchTab('api')">API接口</div>
+            </div>
+            
+            <div id="rules" class="tab-content active">
+                <div class="info-box">
+                    <p><strong>💡 促销规则说明：</strong></p>
+                    <p>• 品牌满减：同品牌商品享受各自品牌的满减优惠</p>
+                    <p>• 全局满减：不同品牌商品统一满600减50</p>
+                    <p>• <strong>重要：</strong>品牌满减与全局满减<strong>不重叠</strong>，如果享受了品牌满减，则不享受全局满减</p>
+                    <p>• 优惠券：新人券、拉客券等可与满减叠加使用</p>
+                </div>
+                
+                <h2 class="section-title">🏪 品牌满减规则</h2>
+                <div id="brandPromotions"></div>
+                
+                <h2 class="section-title">🌐 全局满减规则</h2>
+                <div id="globalPromotions"></div>
+                
+                <h2 class="section-title">🎫 优惠券类型</h2>
+                <div id="coupons"></div>
+                
+                <h2 class="section-title">👤 用户优惠券（测试用户：170705107）</h2>
+                <div id="userCoupons"></div>
+            </div>
+            
+            <div id="test" class="tab-content">
+                <div class="test-section section">
+                    <h2 class="section-title">🛒 模拟购物车</h2>
+                    <p style="margin-bottom: 15px; color: #666;">选择商品添加到购物车，测试促销计算</p>
+                    
+                    <h3 style="margin: 20px 0 10px; color: #333;">可用商品：</h3>
+                    <div id="availableProducts"></div>
+                    
+                    <h3 style="margin: 20px 0 10px; color: #333;">购物车：</h3>
+                    <div id="testCartItems">
+                        <p class="no-coupon-msg">购物车为空，请添加商品</p>
+                    </div>
+                    
+                    <div id="couponSelection" style="display: none;">
+                        <h3 style="margin: 20px 0 10px; color: #333;">选择优惠券：</h3>
+                        <div id="availableCoupons"></div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: center;">
+                        <button class="btn" onclick="calculateTestPromotion()">计算促销优惠</button>
+                    </div>
+                    
+                    <div id="testResult" class="result-box"></div>
+                </div>
+            </div>
+            
+            <div id="api" class="tab-content">
+                <h2 class="section-title">📡 API接口列表</h2>
+                
+                <h3 style="color: #667eea; margin: 20px 0 10px;">促销接口</h3>
+                <ul style="list-style: none; padding-left: 20px;">
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>POST</strong> /promotion/calculate - 根据购物车ID计算促销优惠
+                    </li>
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>POST</strong> /promotion/calculateByCartItems - 根据购物车商品计算促销优惠
+                    </li>
+                </ul>
+                
+                <h3 style="color: #667eea; margin: 20px 0 10px;">优惠券接口</h3>
+                <ul style="list-style: none; padding-left: 20px;">
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>POST</strong> /coupon/distributeNewUser/{userunumber} - 发放新人券
+                    </li>
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>POST</strong> /coupon/distributeReferral/{userunumber} - 发放拉客券
+                    </li>
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>GET</strong> /coupon/getAvailable/{userunumber}/{totalAmount} - 获取用户可用优惠券
+                    </li>
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>GET</strong> /coupon/getAll/{userunumber} - 获取用户所有优惠券
+                    </li>
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>GET</strong> /coupon/listActive - 获取所有可用优惠券
+                    </li>
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>POST</strong> /coupon/use/{userCouponId}/{orderNumber}/{totalAmount} - 使用优惠券
+                    </li>
+                </ul>
+                
+                <h3 style="color: #667eea; margin: 20px 0 10px;">订单接口（新增）</h3>
+                <ul style="list-style: none; padding-left: 20px;">
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>POST</strong> /order/saveWithPromotion - 下单（支持促销和优惠券）
+                    </li>
+                    <li style="margin-bottom: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                        <strong>POST</strong> /order/calculateOrder - 计算订单优惠
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let testCart = [];
+        let selectedCouponId = null;
+        let userCoupons = [];
+        
+        const sampleProducts = [
+            { cid: 1, cname: '思洛町修身收腰毛呢西装外套女2021新款春季英伦风千鸟格羊毛西服', storename: '怡情姿旗舰店', cnowprice: '399', cnowpriceNum: 399 },
+            { cid: 5, cname: '2021春装新款长袖西服短款外套修身格子小西装女韩版小个子上衣', storename: '侃侃衣诚旗舰店', cnowprice: '72', cnowpriceNum: 72 },
+            { cid: 8, cname: '韩国显瘦高腰蜜桃臀牛仔裤 后背纽扣破洞弹力修身铅笔裤2021新款', storename: '锐雪加', cnowprice: '398', cnowpriceNum: 398 },
+            { cid: 9, cname: 'PRICH2021年夏季新款气质修身显瘦碎花设计感连衣裙女PROWB6301N', storename: 'PRICH官方旗舰店', cnowprice: '607', cnowpriceNum: 607 },
+            { cid: 31, cname: '善己新款显瘦卫衣短款夹克衫女春秋宽松BF风连帽拉链开衫女士外套', storename: '怡情姿旗舰店', cnowprice: '238', cnowpriceNum: 238 },
+            { cid: 36, cname: '海军风翻领连衣裙夏季2021新款法式复古小众收腰显瘦气质A字裙子', storename: '怡情姿旗舰店', cnowprice: '158', cnowpriceNum: 158 },
+            { cid: 37, cname: '120405 秋铭薇女装外套 单排扣长袖翻领单排扣小西装外套通勤风', storename: '深圳铭薇服饰', cnowprice: '43', cnowpriceNum: 43 },
+            { cid: 38, cname: '明星同款蕾丝小西装女夏显瘦薄款西服百折裙两件套OL套裙女', storename: '衣家伊人', cnowprice: '198', cnowpriceNum: 198 }
+        ];
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        async function loadPromotions() {
+            try {
+                const brandResponse = await fetch('/coupon/listActive');
+                const coupons = await brandResponse.json();
+                console.log('Coupons:', coupons);
+            } catch(e) {
+                console.log('API not available, using demo data');
+            }
+            loadDemoData();
+            loadAvailableProducts();
+        }
+        
+        function loadDemoData() {
+            const brandPromotions = [
+                { storename: '怡情姿旗舰店', minAmount: 500, discountAmount: 50, description: '怡情姿旗舰店满500减50' },
+                { storename: '侃侃衣诚旗舰店', minAmount: 300, discountAmount: 30, description: '侃侃衣诚旗舰店满300减30' },
+                { storename: '锐雪加', minAmount: 400, discountAmount: 40, description: '锐雪加满400减40' },
+                { storename: 'PRICH官方旗舰店', minAmount: 800, discountAmount: 100, description: 'PRICH官方旗舰店满800减100' },
+                { storename: '深圳铭薇服饰', minAmount: 200, discountAmount: 20, description: '深圳铭薇服饰满200减20' },
+                { storename: '衣家伊人', minAmount: 250, discountAmount: 25, description: '衣家伊人满250减25' }
+            ];
+            
+            const globalPromotions = [
+                { promotionName: '全场满600减50', minAmount: 600, discountAmount: 50, description: '不同品牌商品统一满600减50，与品牌满减不重叠' }
+            ];
+            
+            const couponTypes = [
+                { couponName: '新人专享券', couponType: 'NEW_USER', minAmount: 100, discountAmount: 20, description: '新用户注册专享，满100减20' },
+                { couponName: '邀请好友券', couponType: 'REFERRAL', minAmount: 200, discountAmount: 30, description: '邀请好友注册成功获得，满200减30' },
+                { couponName: '会员专享券', couponType: 'NORMAL', minAmount: 500, discountAmount: 50, description: '会员专享优惠券，满500减50' },
+                { couponName: '限时特惠券', couponType: 'NORMAL', minAmount: 300, discountAmount: 40, description: '限时特惠，满300减40' }
+            ];
+            
+            userCoupons = [
+                { id: 1, userCouponId: 1, couponName: '新人专享券', couponType: 'NEW_USER', minAmount: 100, discountAmount: 20, status: 0 },
+                { id: 3, userCouponId: 2, couponName: '会员专享券', couponType: 'NORMAL', minAmount: 500, discountAmount: 50, status: 0 }
+            ];
+            
+            renderBrandPromotions(brandPromotions);
+            renderGlobalPromotions(globalPromotions);
+            renderCoupons(couponTypes);
+            renderUserCoupons(userCoupons);
+        }
+        
+        function renderBrandPromotions(promotions) {
+            const container = document.getElementById('brandPromotions');
+            container.innerHTML = promotions.map(p => `
+                <div class="rule-card">
+                    <div class="brand-name">${p.storename}</div>
+                    <div class="discount-info">
+                        <div>
+                            <div class="discount-amount">减 ¥${p.discountAmount}</div>
+                        </div>
+                        <div class="discount-condition">
+                            满 ¥${p.minAmount} 可用
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; color: #666; font-size: 0.9rem;">${p.description}</div>
+                </div>
+            `).join('');
+        }
+        
+        function renderGlobalPromotions(promotions) {
+            const container = document.getElementById('globalPromotions');
+            container.innerHTML = promotions.map(p => `
+                <div class="rule-card" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                    <div class="brand-name">${p.promotionName}</div>
+                    <div class="discount-info">
+                        <div>
+                            <div class="discount-amount">减 ¥${p.discountAmount}</div>
+                        </div>
+                        <div class="discount-condition">
+                            满 ¥${p.minAmount} 可用
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; color: #666; font-size: 0.9rem;">${p.description}</div>
+                </div>
+            `).join('');
+        }
+        
+        function renderCoupons(coupons) {
+            const container = document.getElementById('coupons');
+            container.innerHTML = coupons.map(c => `
+                <div class="coupon-card">
+                    <div class="coupon-type">${getCouponTypeText(c.couponType)}</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">${c.couponName}</div>
+                    <div class="coupon-amount">¥${c.discountAmount}</div>
+                    <div class="coupon-condition">满${c.minAmount}可用</div>
+                    <div style="margin-top: 8px; font-size: 0.8rem; color: #666;">${c.description}</div>
+                </div>
+            `).join('');
+        }
+        
+        function renderUserCoupons(coupons) {
+            const container = document.getElementById('userCoupons');
+            if (coupons.length === 0) {
+                container.innerHTML = '<p class="no-coupon-msg">暂无优惠券</p>';
+                return;
+            }
+            container.innerHTML = coupons.map(c => `
+                <div class="coupon-card">
+                    <div class="coupon-type">${getCouponTypeText(c.couponType)}</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">${c.couponName}</div>
+                    <div class="coupon-amount">¥${c.discountAmount}</div>
+                    <div class="coupon-condition">满${c.minAmount}可用</div>
+                    <div style="margin-top: 8px; font-size: 0.8rem; color: ${c.status === 0 ? '#27ae60' : '#999'};">
+                        ${c.status === 0 ? '✅ 未使用' : '❌ 已使用'}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function getCouponTypeText(type) {
+            const map = {
+                'NEW_USER': '新人券',
+                'REFERRAL': '拉客券',
+                'NORMAL': '普通券'
+            };
+            return map[type] || type;
+        }
+        
+        function loadAvailableProducts() {
+            const container = document.getElementById('availableProducts');
+            container.innerHTML = sampleProducts.map(p => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${p.cname}</div>
+                        <div class="cart-item-store">🏪 ${p.storename}</div>
+                    </div>
+                    <div class="cart-item-price">¥${p.cnowpriceNum}</div>
+                    <button class="add-cart-btn" onclick="addToCart(${p.cid})">添加</button>
+                </div>
+            `).join('');
+        }
+        
+        function addToCart(cid) {
+            const product = sampleProducts.find(p => p.cid === cid);
+            if (product) {
+                testCart.push({ ...product, quantity: 1, cartId: Date.now() });
+                renderTestCart();
+                updateCouponSelection();
+            }
+        }
+        
+        function removeFromCart(cartId) {
+            testCart = testCart.filter(item => item.cartId !== cartId);
+            renderTestCart();
+            updateCouponSelection();
+        }
+        
+        function renderTestCart() {
+            const container = document.getElementById('testCartItems');
+            if (testCart.length === 0) {
+                container.innerHTML = '<p class="no-coupon-msg">购物车为空，请添加商品</p>';
+                document.getElementById('couponSelection').style.display = 'none';
+                return;
+            }
+            
+            const groups = {};
+            testCart.forEach(item => {
+                if (!groups[item.storename]) {
+                    groups[item.storename] = [];
+                }
+                groups[item.storename].push(item);
+            });
+            
+            let html = '';
+            let total = 0;
+            for (const store in groups) {
+                html += `<div style="margin-bottom: 15px;">
+                    <div style="font-weight: bold; color: #667eea; margin-bottom: 10px;">🏪 ${store}</div>`;
+                groups[store].forEach(item => {
+                    const itemTotal = item.cnowpriceNum * item.quantity;
+                    total += itemTotal;
+                    html += `
+                        <div class="cart-item" style="margin-left: 20px;">
+                            <div class="cart-item-info">
+                                <div class="cart-item-name">${item.cname}</div>
+                                <div class="cart-item-store">单价: ¥${item.cnowpriceNum} × ${item.quantity}</div>
+                            </div>
+                            <div class="cart-item-price">¥${itemTotal}</div>
+                            <button class="remove-btn" onclick="removeFromCart(${item.cartId})">移除</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            html += `<div style="text-align: right; font-size: 1.2rem; font-weight: bold; color: #e74c3c;">
+                商品总价: ¥${total}
+            </div>`;
+            
+            container.innerHTML = html;
+            document.getElementById('couponSelection').style.display = 'block';
+        }
+        
+        function updateCouponSelection() {
+            const container = document.getElementById('availableCoupons');
+            if (testCart.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            const total = testCart.reduce((sum, item) => sum + item.cnowpriceNum * item.quantity, 0);
+            const availableCoupons = userCoupons.filter(c => c.status === 0 && total >= c.minAmount);
+            
+            if (availableCoupons.length === 0) {
+                container.innerHTML = `<p class="no-coupon-msg">当前没有可用的优惠券 (订单金额: ¥${total})</p>`;
+                return;
+            }
+            
+            container.innerHTML = availableCoupons.map(c => `
+                <div class="coupon-select-item ${selectedCouponId === c.userCouponId ? 'selected' : ''}" onclick="selectCoupon(${c.userCouponId}, this)">
+                    <input type="radio" name="coupon" ${selectedCouponId === c.userCouponId ? 'checked' : ''}>
+                    <div style="flex: 1;">
+                        <div style="font-weight: bold;">${c.couponName}</div>
+                        <div style="color: #666; font-size: 0.9rem;">满${c.minAmount}减${c.discountAmount}</div>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #e74c3c;">-¥${c.discountAmount}</div>
+                </div>
+            `).join('');
+        }
+        
+        function selectCoupon(couponId, element) {
+            selectedCouponId = couponId;
+            document.querySelectorAll('.coupon-select-item').forEach(item => {
+                item.classList.remove('selected');
+                item.querySelector('input').checked = false;
+            });
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+        }
+        
+        async function calculateTestPromotion() {
+            if (testCart.length === 0) {
+                alert('请先添加商品到购物车');
+                return;
+            }
+            
+            const resultContainer = document.getElementById('testResult');
+            
+            const brandGroups = {};
+            testCart.forEach(item => {
+                if (!brandGroups[item.storename]) {
+                    brandGroups[item.storename] = [];
+                }
+                brandGroups[item.storename].push(item);
+            });
+            
+            const brandPromotions = {
+                '怡情姿旗舰店': { minAmount: 500, discountAmount: 50 },
+                '侃侃衣诚旗舰店': { minAmount: 300, discountAmount: 30 },
+                '锐雪加': { minAmount: 400, discountAmount: 40 },
+                'PRICH官方旗舰店': { minAmount: 800, discountAmount: 100 },
+                '深圳铭薇服饰': { minAmount: 200, discountAmount: 20 },
+                '衣家伊人': { minAmount: 250, discountAmount: 25 }
+            };
+            
+            let totalOriginalPrice = 0;
+            let brandDiscountTotal = 0;
+            let hasBrandDiscount = false;
+            const promotionDetails = [];
+            
+            for (const store in brandGroups) {
+                const items = brandGroups[store];
+                const brandTotal = items.reduce((sum, item) => sum + item.cnowpriceNum * item.quantity, 0);
+                totalOriginalPrice += brandTotal;
+                
+                if (brandPromotions[store]) {
+                    const promo = brandPromotions[store];
+                    if (brandTotal >= promo.minAmount) {
+                        brandDiscountTotal += promo.discountAmount;
+                        hasBrandDiscount = true;
+                        promotionDetails.push({
+                            storename: store,
+                            promotionName: `${store}满${promo.minAmount}减${promo.discountAmount}`,
+                            minAmount: promo.minAmount,
+                            discountAmount: promo.discountAmount,
+                            brandTotal: brandTotal
+                        });
+                    }
+                }
+            }
+            
+            let globalDiscount = 0;
+            if (!hasBrandDiscount && totalOriginalPrice >= 600) {
+                globalDiscount = 50;
+            }
+            
+            let couponDiscount = 0;
+            let selectedCoupon = null;
+            if (selectedCouponId) {
+                selectedCoupon = userCoupons.find(c => c.userCouponId === selectedCouponId);
+                if (selectedCoupon) {
+                    const afterPromotionPrice = totalOriginalPrice - brandDiscountTotal - globalDiscount;
+                    if (afterPromotionPrice >= selectedCoupon.minAmount) {
+                        couponDiscount = selectedCoupon.discountAmount;
+                    }
+                }
+            }
+            
+            const finalPrice = totalOriginalPrice - brandDiscountTotal - globalDiscount - couponDiscount;
+            
+            let resultHtml = `
+                <h3 style="margin-bottom: 15px; color: #667eea;">📊 促销计算结果</h3>
+                <div class="result-item">
+                    <span class="label">🛒 商品总价</span>
+                    <span class="value">¥${totalOriginalPrice}</span>
+                </div>
+            `;
+            
+            if (promotionDetails.length > 0) {
+                resultHtml += `
+                    <div class="result-item discount">
+                        <span class="label">🏷️ 品牌满减优惠</span>
+                        <span class="value">-¥${brandDiscountTotal}</span>
+                    </div>
+                `;
+                promotionDetails.forEach(d => {
+                    resultHtml += `
+                        <div style="padding-left: 20px; font-size: 0.9rem; color: #666;">
+                            • ${d.promotionName} (满¥${d.minAmount}) -¥${d.discountAmount}
+                        </div>
+                    `;
+                });
+            }
+            
+            if (globalDiscount > 0) {
+                resultHtml += `
+                    <div class="result-item discount">
+                        <span class="label">🌐 全局满减优惠</span>
+                        <span class="value">-¥${globalDiscount}</span>
+                    </div>
+                    <div style="padding-left: 20px; font-size: 0.9rem; color: #666;">
+                        • 全场满600减50 (未享受品牌满减)
+                    </div>
+                `;
+            }
+            
+            if (couponDiscount > 0) {
+                resultHtml += `
+                    <div class="result-item discount">
+                        <span class="label">🎫 优惠券 (${selectedCoupon.couponName})</span>
+                        <span class="value">-¥${couponDiscount}</span>
+                    </div>
+                `;
+            }
+            
+            if (hasBrandDiscount && globalDiscount === 0) {
+                resultHtml += `
+                    <div style="padding: 10px; background: #fff3cd; border-radius: 5px; margin: 10px 0;">
+                        <span style="color: #856404;">💡 提示：已享受品牌满减，不再享受全局满减（满600减50）</span>
+                    </div>
+                `;
+            }
+            
+            resultHtml += `
+                <div class="result-item final">
+                    <span class="label">💰 实付金额</span>
+                    <span class="value">¥${finalPrice}</span>
+                </div>
+            `;
+            
+            resultContainer.innerHTML = resultHtml;
+            resultContainer.classList.add('show');
+        }
+        
+        loadPromotions();
+    </script>
+</body>
+</html>
