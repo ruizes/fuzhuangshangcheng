@@ -396,4 +396,42 @@ INSERT INTO `user_address` VALUES (16, '131341541', '河北省秦皇岛市山海
 INSERT INTO `user_address` VALUES (17, '170705107', '河北省邯郸市峰峰矿区', '1', '张三', '13013223123');
 INSERT INTO `user_address` VALUES (18, '170705107', '河北省邯郸市峰峰矿区qweqwe', '0', 'qwe', '13549887662');
 
+-- ----------------------------
+-- Table structure for after_sale
+-- ----------------------------
+DROP TABLE IF EXISTS `after_sale`;
+CREATE TABLE `after_sale`  (
+  `after_sale_id` int(11) NOT NULL AUTO_INCREMENT COMMENT '售后ID',
+  `order_detail_id` int(11) NULL DEFAULT NULL COMMENT '订单详情ID',
+  `order_onumber` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '订单编号',
+  `user_unumber` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '用户账号',
+  `store_name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '店铺名称',
+  `after_sale_type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '售后类型：仅退款、退货退款、换货',
+  `after_sale_status` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '售后状态：待商家审核、商家已拒绝、待用户退货、待商家收货、待商家打款、已完成、已关闭、申诉中',
+  `apply_reason` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申请原因',
+  `apply_amount` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申请退款金额',
+  `apply_time` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申请时间',
+  `audit_time` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '审核时间',
+  `reject_reason` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '拒绝原因',
+  `return_logistics_no` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '退货物流单号',
+  `return_time` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '退货时间',
+  `receive_time` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '商家收货时间',
+  `refund_time` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '退款时间',
+  `appeal_reason` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申诉原因',
+  `appeal_status` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申诉状态：申诉中、已处理',
+  `appeal_result` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申诉结果：支持用户、支持商家',
+  `appeal_handle_time` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申诉处理时间',
+  `appeal_handler` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '申诉处理人',
+  `commodity_name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '商品名称',
+  `commodity_price` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '商品单价',
+  `commodity_count` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '商品数量',
+  `commodity_color` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '商品颜色',
+  `commodity_size` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '商品尺码',
+  PRIMARY KEY (`after_sale_id`) USING BTREE,
+  INDEX `after_sale_order_detail`(`order_detail_id`) USING BTREE,
+  INDEX `after_sale_order`(`order_onumber`) USING BTREE,
+  INDEX `after_sale_user`(`user_unumber`) USING BTREE,
+  INDEX `after_sale_store`(`store_name`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
 SET FOREIGN_KEY_CHECKS = 1;
