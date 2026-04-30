@@ -649,69 +649,84 @@
         }
 
         function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            try {
+                if (!canvas.width || !canvas.height) {
+                    return;
+                }
 
-            if (userPhoto) {
-                ctx.drawImage(userPhoto, 0, 0, canvas.width, canvas.height);
-            }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            clothingLayers.forEach((layer, index) => {
-                ctx.save();
-                
-                const centerX = canvas.width / 2 + layer.offsetX;
-                const centerY = canvas.height / 2 + layer.offsetY;
-                
-                ctx.globalAlpha = layer.opacity;
-                ctx.translate(centerX, centerY);
-                ctx.rotate(layer.rotation * Math.PI / 180);
-                ctx.scale(layer.scale, layer.scale);
-                
-                const imgWidth = layer.img.width;
-                const imgHeight = layer.img.height;
-                ctx.drawImage(layer.img, -imgWidth / 2, -imgHeight / 2);
-                
-                ctx.restore();
+                if (userPhoto && userPhoto.width > 0 && userPhoto.height > 0) {
+                    ctx.drawImage(userPhoto, 0, 0, canvas.width, canvas.height);
+                }
 
-                if (index === selectedLayerIndex) {
+                clothingLayers.forEach((layer, index) => {
+                    if (!layer || !layer.img || layer.img.width === 0 || layer.img.height === 0) {
+                        return;
+                    }
+
                     ctx.save();
-                    ctx.strokeStyle = '#667eea';
-                    ctx.lineWidth = 2;
-                    ctx.setLineDash([5, 5]);
                     
-                    const centerX = canvas.width / 2 + layer.offsetX;
-                    const centerY = canvas.height / 2 + layer.offsetY;
-                    const halfW = (layer.img.width * layer.scale) / 2;
-                    const halfH = (layer.img.height * layer.scale) / 2;
+                    const centerX = canvas.width / 2 + (layer.offsetX || 0);
+                    const centerY = canvas.height / 2 + (layer.offsetY || 0);
+                    const scale = layer.scale || 1;
+                    const rotation = layer.rotation || 0;
+                    const opacity = layer.opacity || 1;
                     
+                    ctx.globalAlpha = opacity;
                     ctx.translate(centerX, centerY);
-                    ctx.rotate(layer.rotation * Math.PI / 180);
-                    ctx.strokeRect(-halfW, -halfH, halfW * 2, halfH * 2);
+                    ctx.rotate(rotation * Math.PI / 180);
+                    ctx.scale(scale, scale);
+                    
+                    const imgWidth = layer.img.width;
+                    const imgHeight = layer.img.height;
+                    ctx.drawImage(layer.img, -imgWidth / 2, -imgHeight / 2);
+                    
+                    ctx.restore();
+
+                    if (index === selectedLayerIndex) {
+                        ctx.save();
+                        ctx.strokeStyle = '#667eea';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        
+                        const centerX2 = canvas.width / 2 + (layer.offsetX || 0);
+                        const centerY2 = canvas.height / 2 + (layer.offsetY || 0);
+                        const halfW = (layer.img.width * scale) / 2;
+                        const halfH = (layer.img.height * scale) / 2;
+                        
+                        ctx.translate(centerX2, centerY2);
+                        ctx.rotate(rotation * Math.PI / 180);
+                        ctx.strokeRect(-halfW, -halfH, halfW * 2, halfH * 2);
+                        ctx.restore();
+                    }
+                });
+
+                if (currentClothing && userPhoto && currentClothing.img && currentClothing.img.width > 0) {
+                    ctx.save();
+                    
+                    const scale = parseFloat(scaleRange.value) || 1;
+                    const rotation = parseFloat(rotateRange.value) || 0;
+                    const opacity = parseFloat(opacityRange.value) || 1;
+                    const offsetX = currentClothing.offsetX || 0;
+                    const offsetY = currentClothing.offsetY || 0;
+
+                    const centerX = canvas.width / 2 + offsetX;
+                    const centerY = canvas.height / 2 + offsetY;
+
+                    ctx.globalAlpha = opacity;
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(rotation * Math.PI / 180);
+                    ctx.scale(scale, scale);
+
+                    const imgWidth = currentClothing.img.width;
+                    const imgHeight = currentClothing.img.height;
+                    ctx.drawImage(currentClothing.img, -imgWidth / 2, -imgHeight / 2);
+
                     ctx.restore();
                 }
-            });
-
-            if (currentClothing && userPhoto) {
-                ctx.save();
-                
-                const scale = parseFloat(scaleRange.value);
-                const rotation = parseFloat(rotateRange.value);
-                const opacity = parseFloat(opacityRange.value);
-                const offsetX = currentClothing.offsetX || 0;
-                const offsetY = currentClothing.offsetY || 0;
-
-                const centerX = canvas.width / 2 + offsetX;
-                const centerY = canvas.height / 2 + offsetY;
-
-                ctx.globalAlpha = opacity;
-                ctx.translate(centerX, centerY);
-                ctx.rotate(rotation * Math.PI / 180);
-                ctx.scale(scale, scale);
-
-                const imgWidth = currentClothing.img.width;
-                const imgHeight = currentClothing.img.height;
-                ctx.drawImage(currentClothing.img, -imgWidth / 2, -imgHeight / 2);
-
-                ctx.restore();
+            } catch (e) {
+                console.error('Draw error:', e);
             }
         }
 
@@ -1120,8 +1135,17 @@
             }
 
             clothingLayers.push({
-                ...currentClothing,
-                img: currentClothing.img
+                id: currentClothing.id,
+                name: currentClothing.name,
+                category: currentClothing.category,
+                price: currentClothing.price,
+                sizes: currentClothing.sizes,
+                img: currentClothing.img,
+                offsetX: currentClothing.offsetX,
+                offsetY: currentClothing.offsetY,
+                scale: parseFloat(scaleRange.value),
+                rotation: parseFloat(rotateRange.value),
+                opacity: parseFloat(opacityRange.value)
             });
 
             selectedLayerIndex = clothingLayers.length - 1;
