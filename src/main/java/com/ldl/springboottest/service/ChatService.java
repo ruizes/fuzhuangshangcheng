@@ -426,6 +426,10 @@ public class ChatService {
     private String generateResponse(String userMessage, String userUnumber) {
         String lowerMessage = userMessage.toLowerCase();
         
+        if (hasSpecificProductKeyword(userMessage)) {
+            return generateRecommendationResponse(userMessage);
+        }
+        
         for (KnowledgeBase kb : cachedKnowledge) {
             if (!"启用".equals(kb.getStatus())) continue;
             
@@ -434,6 +438,11 @@ public class ChatService {
                 if (lowerMessage.contains(keyword.toLowerCase())) {
                     if ("订单查询".equals(kb.getCategory()) && isOrderNumber(userMessage)) {
                         return queryOrderByNumber(userMessage);
+                    }
+                    if ("商品推荐".equals(kb.getCategory())) {
+                        if (containsRecommendationKeywords(lowerMessage)) {
+                            return generateRecommendationResponse(userMessage);
+                        }
                     }
                     return kb.getAnswer();
                 }
@@ -455,6 +464,23 @@ public class ChatService {
         }
         
         return "抱歉，我暂时无法理解您的问题。您可以尝试问我关于商品、订单或售后的问题~";
+    }
+    
+    private boolean hasSpecificProductKeyword(String message) {
+        String lowerMessage = message.toLowerCase();
+        String[] specificKeywords = {"连衣裙", "裙子", "外套", "西装", "西服", "上衣", 
+                "新款", "新品", "便宜", "实惠", "性价比", "打折", "促销",
+                "T恤", "裤子", "衬衫", "毛衣", "针织衫", "大衣", "风衣", "夹克"};
+        
+        boolean hasSpecific = false;
+        for (String kw : specificKeywords) {
+            if (lowerMessage.contains(kw)) {
+                hasSpecific = true;
+                break;
+            }
+        }
+        
+        return hasSpecific;
     }
 
     private boolean isOrderNumber(String message) {
@@ -544,14 +570,39 @@ public class ChatService {
                 return "抱歉，暂时没有找到合适的推荐商品。请稍后再来看看~";
             }
             
-            Collections.shuffle(filtered);
-            List<Commodity> recommended = filtered.subList(0, Math.min(3, filtered.size()));
+            String detectedType = detectProductType(lowerMessage);
+            List<Commodity> recommended;
+            
+            if (detectedType != null) {
+                List<Commodity> typeFiltered = new ArrayList<>();
+                for (Commodity c : filtered) {
+                    if (matchProductType(c.getCname(), detectedType)) {
+                        typeFiltered.add(c);
+                    }
+                }
+                
+                if (!typeFiltered.isEmpty()) {
+                    recommended = typeFiltered;
+                } else {
+                    recommended = filtered;
+                }
+            } else {
+                recommended = filtered;
+            }
+            
+            Collections.shuffle(recommended);
+            List<Commodity> topRecommended = recommended.subList(0, Math.min(3, recommended.size()));
             
             StringBuilder sb = new StringBuilder();
-            sb.append("✨ 为您推荐以下商品：\n\n");
+            
+            if (detectedType != null) {
+                sb.append("✨ 为您推荐几款").append(getTypeDisplayName(detectedType)).append("：\n\n");
+            } else {
+                sb.append("✨ 为您推荐以下热门商品：\n\n");
+            }
             
             int index = 1;
-            for (Commodity c : recommended) {
+            for (Commodity c : topRecommended) {
                 sb.append(index).append("️⃣ ").append(c.getCname()).append("\n");
                 sb.append("   💰 价格：¥").append(c.getCnowprice());
                 if (c.getColdprice() != null && !c.getColdprice().equals(c.getCnowprice())) {
@@ -563,17 +614,103 @@ public class ChatService {
                 index++;
             }
             
-            sb.append("💡 您可以点击商品查看详情，或者告诉我您更具体的需求~");
-            sb.append("\n\n比如：\n");
-            sb.append("• \"这件衣服有什么颜色？\"\n");
-            sb.append("• \"这件衣服有什么尺码？\"\n");
-            sb.append("• \"帮我看看那件连衣裙\"");
+            if (detectedType == null) {
+                sb.append("💡 您可以告诉我具体想要什么类型的衣服，比如：\n");
+                sb.append("• \"推荐一件连衣裙\"\n");
+                sb.append("• \"我想要一件外套\"\n");
+                sb.append("• \"有什么好看的上衣？\"\n");
+            } else {
+                sb.append("💡 您可以点击商品查看详情，或者告诉我更具体的需求~");
+            }
             
             return sb.toString();
             
         } catch (Exception e) {
+            e.printStackTrace();
             return "推荐商品时出现错误，请稍后重试~";
         }
+    }
+    
+    private String detectProductType(String message) {
+        String[] typeKeywords = {
+            "连衣裙", "裙子",
+            "外套", "西装", "西服", "上衣", "夹克", "风衣", "大衣",
+            "T恤", "t恤", "体恤",
+            "裤子", "牛仔裤", "休闲裤",
+            "衬衫", "衬衣",
+            "毛衣", "针织衫", "线衣",
+            "新款", "新品",
+            "便宜", "实惠", "性价比", "打折", "促销"
+        };
+        
+        for (String kw : typeKeywords) {
+            if (message.contains(kw)) {
+                return kw;
+            }
+        }
+        
+        return null;
+    }
+    
+    private boolean matchProductType(String productName, String type) {
+        if (productName == null) return false;
+        String lowerName = productName.toLowerCase();
+        
+        if (type.equals("连衣裙") || type.equals("裙子")) {
+            return lowerName.contains("连衣裙") || lowerName.contains("裙子");
+        }
+        if (type.equals("外套") || type.equals("西装") || type.equals("西服") || type.equals("上衣") ||
+            type.equals("夹克") || type.equals("风衣") || type.equals("大衣")) {
+            return lowerName.contains("外套") || lowerName.contains("西装") || lowerName.contains("西服") ||
+                   lowerName.contains("上衣") || lowerName.contains("夹克") || lowerName.contains("风衣") ||
+                   lowerName.contains("大衣") || lowerName.contains("小西装");
+        }
+        if (type.equals("T恤") || type.equals("t恤") || type.equals("体恤")) {
+            return lowerName.contains("t恤") || lowerName.contains("体恤");
+        }
+        if (type.equals("裤子") || type.equals("牛仔裤") || type.equals("休闲裤")) {
+            return lowerName.contains("裤子") || lowerName.contains("牛仔裤") || lowerName.contains("休闲裤");
+        }
+        if (type.equals("衬衫") || type.equals("衬衣")) {
+            return lowerName.contains("衬衫") || lowerName.contains("衬衣");
+        }
+        if (type.equals("毛衣") || type.equals("针织衫") || type.equals("线衣")) {
+            return lowerName.contains("毛衣") || lowerName.contains("针织衫") || lowerName.contains("线衣");
+        }
+        if (type.equals("新款") || type.equals("新品")) {
+            return lowerName.contains("新款") || lowerName.contains("新品");
+        }
+        if (type.equals("便宜") || type.equals("实惠") || type.equals("性价比") || 
+            type.equals("打折") || type.equals("促销")) {
+            return true;
+        }
+        
+        return lowerName.contains(type);
+    }
+    
+    private String getTypeDisplayName(String type) {
+        Map<String, String> displayNames = new HashMap<>();
+        displayNames.put("连衣裙", "漂亮的连衣裙");
+        displayNames.put("裙子", "好看的裙子");
+        displayNames.put("外套", "时尚外套");
+        displayNames.put("西装", "气质西装");
+        displayNames.put("西服", "气质西服");
+        displayNames.put("上衣", "时尚上衣");
+        displayNames.put("夹克", "潮流夹克");
+        displayNames.put("风衣", "气质风衣");
+        displayNames.put("大衣", "保暖大衣");
+        displayNames.put("T恤", "休闲T恤");
+        displayNames.put("衬衫", "简约衬衫");
+        displayNames.put("毛衣", "舒适毛衣");
+        displayNames.put("新款", "新款商品");
+        displayNames.put("新品", "新品上市");
+        displayNames.put("便宜", "超值商品");
+        displayNames.put("实惠", "实惠商品");
+        displayNames.put("性价比", "高性价比商品");
+        displayNames.put("打折", "打折商品");
+        displayNames.put("促销", "促销商品");
+        
+        return displayNames.getOrDefault(type, "精选商品");
     }
 
     private boolean containsOrderKeywords(String message) {
